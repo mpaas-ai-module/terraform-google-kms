@@ -15,7 +15,6 @@ resource "google_kms_crypto_key" "gcp_kms_crypto_key" {
   rotation_period = each.value.rotation_period
 
   purpose = each.value.purpose
-  destroy_scheduled_duration = var.destroy_scheduled_duration 
 
   dynamic "version_template" {
     for_each = each.value.set_version_template == true ? [1] : []
@@ -24,7 +23,6 @@ resource "google_kms_crypto_key" "gcp_kms_crypto_key" {
       protection_level = each.value.protection_level
     }
   }
-  
 
   lifecycle {
     ignore_changes  = [labels]
@@ -44,6 +42,9 @@ resource "google_kms_crypto_key_iam_binding" "kms_key_iam_decrypter" {
   crypto_key_id = google_kms_crypto_key.gcp_kms_crypto_key[each.key].id
   role          = "roles/cloudkms.cryptoKeyEncrypterDecrypter"
   members       = each.value.kms_key_members
+  lifecycle {
+    ignore_changes = [ members ]
+  }
 }
 
 
